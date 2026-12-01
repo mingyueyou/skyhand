@@ -92,26 +92,99 @@ class HandControl {
 
   start() {
     this.startedAt = this.now();
-    try {
-      this.video = createCapture({
-        video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
-        audio: false,
-      });
-      this.video.hide();
-      this.video.elt.addEventListener('loadeddata', () => {
-        this.cameraReady = true;
-      });
-    } catch (e) {
-      console.warn('Camera unavailable:', e);
-      this.cameraFailed = true;
-    }
+    this.openCamera();
     this.loadModel();
+  }
+
+  async openCamera() {
+    this.cameraReady = false;
+    this.cameraFailed = false;
+    this.error = '';
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      this.cameraFailed = true;
+      this.error = '当前浏览器不支持摄像头';
+      return;
+    }
+
+    // Prefer a direct getUserMedia call so permission / busy-camera errors
+    // surface clearly; then hand the stream to p5.
+    const tries = [
+      { video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false },
+      { video: true, audio: false },
+    ];
+
+    let stream = null;
+    let lastErr = null;
+    for (const constraints of tries) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+        break;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+
+    if (!stream) {
+      this.cameraFailed = true;
+      this.error = this.describeCameraError(lastErr);
+      console.warn('Camera unavailable:', lastErr);
+      return;
+    }
+
+    try {
+      // Use a plain p5 video element + the already-granted stream.
+      // This avoids a second permission prompt and surfaces errors clearly.
+      this.video = createVideo('');
+      this.video.hide();
+      this.video.volume(0);
+      const el = this.video.elt;
+      el.muted = true;
+      el.playsInline = true;
+      el.setAttribute('playsinline', 'true');
+      el.srcObject = stream;
+      el.addEventListener('loadeddata', () => {
+        this.cameraReady = true;
+        this.cameraFailed = false;
+        el.play().catch(() => {});
+      });
+      el.addEventListener('error', () => {
+        this.cameraFailed = true;
+        this.error = '摄像头画面读取失败';
+      });
+      el.play().catch(() => {});
+      if (this.modelReady && this.model && typeof this.model.detectStart === 'function') {
+        this.model.detectStart(this.video, (results) => this.onResults(results));
+      }
+    } catch (e) {
+      this.cameraFailed = true;
+      this.error = this.describeCameraError(e);
+      console.warn('Camera unavailable:', e);
+      stream.getTracks().forEach((t) => t.stop());
+    }
+  }
+
+  describeCameraError(err) {
+    const name = err && (err.name || err.message) || '';
+    if (/NotAllowed|Permission|Denied/i.test(name)) {
+      return '浏览器已拒绝摄像头权限，请点地址栏摄像头图标允许后刷新';
+    }
+    if (/NotFound|DevicesNotFound/i.test(name)) {
+      return '未找到可用摄像头';
+    }
+    if (/NotReadable|TrackStart|Busy|InUse/i.test(name)) {
+      return '摄像头被其他软件占用，请关闭微信/会议软件后刷新';
+    }
+    if (/Overconstrained/i.test(name)) {
+      return '摄像头不支持当前分辨率，请刷新重试';
+    }
+    return '摄像头不可用，请检查系统隐私设置后刷新';
   }
 
   async loadModel() {
     if (typeof ml5 === 'undefined') {
       this.status = 'error';
-      this.error = 'ml5.js did not load';
+      this.error = 'ml5.js 未能加载';
       return;
     }
 
@@ -129,7 +202,7 @@ class HandControl {
     } catch (e) {
       console.error(e);
       this.status = 'error';
-      this.error = 'Hand model failed to load';
+      this.error = '手势模型加载失败';
     }
   }
 

@@ -32,9 +32,9 @@ const kb = { pitch: 0, roll: 0, yaw: 0, throttle: 0 };
 const settings = { wind: 1 };
 
 const WIND_LEVELS = [
-  { name: 'Calm', base: 0.6, gust: 0.8, turb: 0.12 },
-  { name: 'Breezy', base: 4.0, gust: 2.5, turb: 0.45 },
-  { name: 'Gusty', base: 7.0, gust: 5.0, turb: 0.95 },
+  { name: '静风', base: 0.6, gust: 0.8, turb: 0.12 },
+  { name: '微风', base: 4.0, gust: 2.5, turb: 0.45 },
+  { name: '阵风', base: 7.0, gust: 5.0, turb: 0.95 },
 ];
 
 const env = {
@@ -47,10 +47,10 @@ const env = {
 
 const CAMERA_MODES = ['chase', 'fpv', 'gimbal', 'pilot'];
 const CAMERA_HINTS = {
-  chase: 'Chase camera',
-  fpv: 'FPV camera: tilts with the drone',
-  gimbal: 'Gimbal camera: stays level',
-  pilot: 'Pilot view: watching from the ground',
+  chase: '跟随镜头',
+  fpv: '第一人称镜头：随飞机倾斜',
+  gimbal: '云台镜头：保持水平',
+  pilot: '地面视角：从地面看着飞机',
 };
 
 const cam = {
@@ -74,14 +74,14 @@ const cam = {
 };
 
 const CRASH_TEXT = {
-  tree: 'Crashed into a tree',
-  building: 'Hit a building',
-  car: 'Hit a parked car',
-  pole: 'Clipped a pole',
-  gate: 'Clipped a race gate',
-  turbine: 'Struck by a turbine blade',
-  ground: 'Hit the ground too hard',
-  water: 'Splash! It went into the lake',
+  tree: '撞上了树',
+  building: '撞上了建筑',
+  car: '撞上了停着的车',
+  pole: '剐到了杆子',
+  gate: '剐到了赛道门框',
+  turbine: '被风机叶片打中',
+  ground: '落地冲击过大',
+  water: '扑通！掉进湖里了',
 };
 
 
@@ -251,7 +251,7 @@ function draw() {
     saveCanvas(`skyhand-${Date.now()}`, 'jpg');
     hud.flash = 0.85;
     sfx.play('shutter');
-    hud.toast('Photo saved', 'good');
+    hud.toast('照片已保存', 'good');
   }
 
   hud.draw(hudState(sticks, now), dt);
@@ -372,7 +372,7 @@ function onKeyDown(e) {
     case 'KeyG': cycleWind(); break;
     case 'KeyR': resetDrone(); break;
     case 'KeyP': photoPending = true; break;
-    case 'KeyM': hud.toast(sfx.toggleMute() ? 'Sound off' : 'Sound on'); break;
+    case 'KeyM': hud.toast(sfx.toggleMute() ? '音效已关闭' : '音效已开启'); break;
     case 'KeyI': toggleHelp(); break;
     case 'Escape': toggleHelp(false); break;
   }
@@ -399,7 +399,7 @@ function primaryAction(fromGesture) {
     case 'DISARMED':
     case 'LANDED':
       if (fromGesture && hands.calibrate()) {
-        hud.toast('Centre set: this hand pose means hover', 'info', 3);
+        hud.toast('中心已设定：这个手势代表悬停', 'info', 3);
       }
       drone.arm();
       break;
@@ -420,7 +420,7 @@ function primaryAction(fromGesture) {
 function toggleRTH() {
   if (drone.state === 'RTH') drone.cancelRTH();
   else if (['FLYING', 'LANDING', 'TAKEOFF'].includes(drone.state)) drone.startRTH('user');
-  else hud.toast('Take off first');
+  else hud.toast('请先起飞');
 }
 
 function cycleCamera() {
@@ -436,22 +436,22 @@ function cycleMode() {
   drone.hold = null;
   drone.altHold = null;
   const hints = {
-    CINE: 'Cine mode: slow and smooth',
-    NORMAL: 'Normal mode: holds its position',
-    SPORT: 'Sport mode: fast, up to 68 km/h',
-    ATTI: 'Attitude mode: no position hold, it drifts',
+    CINE: '电影模式：缓慢平稳',
+    NORMAL: '普通模式：自动定点悬停',
+    SPORT: '运动模式：更快，最高约 68 km/h',
+    ATTI: '姿态模式：无定点，会漂移',
   };
   hud.toast(hints[drone.mode.key], 'info', 3);
 }
 
 function toggleHands() {
   hands.setTwoHand(!hands.twoHand);
-  hud.toast(hands.twoHand ? 'Two hands: left climbs and turns, right flies' : 'One hand control', 'info', 3.5);
+  hud.toast(hands.twoHand ? '双手模式：左手升降转向，右手前后左右' : '单手操控', 'info', 3.5);
 }
 
 function cycleWind() {
   settings.wind = (settings.wind + 1) % WIND_LEVELS.length;
-  hud.toast(`Wind: ${WIND_LEVELS[settings.wind].name}`);
+  hud.toast(`风力：${WIND_LEVELS[settings.wind].name}`);
 }
 
 function resetDrone() {
@@ -461,7 +461,7 @@ function resetDrone() {
   crashText = '';
   cam.followYaw = drone.yaw;
   cam.gimbalYaw = drone.yaw;
-  hud.toast('Fresh battery, drone back on the pad', 'good');
+  hud.toast('电池已换新，无人机回到停机坪', 'good');
 }
 
 function toggleHelp(force) {
@@ -477,7 +477,7 @@ function startFlying() {
   cam.mode = 'chase';
   cam.followYaw = drone.yaw;
   const handReady = hands.modelReady && !hands.cameraFailed;
-  hud.toast(handReady ? 'Pinch and hold to take off' : 'Press Space to take off', 'info', 5);
+  hud.toast(handReady ? '捏合并保持即可起飞' : '按空格键起飞', 'info', 5);
 }
 
 
@@ -488,23 +488,23 @@ function startFlying() {
 function handleDroneEvents() {
   for (const e of drone.events) {
     switch (e.type) {
-      case 'arming': sfx.play('arm'); hud.toast('Starting motors'); break;
-      case 'takeoff': hud.toast('Taking off'); break;
-      case 'hovering': hud.toast('Hovering: you have control', 'good'); break;
-      case 'landing': hud.toast('Landing'); break;
-      case 'landed': hud.toast('Landed', 'good'); break;
+      case 'arming': sfx.play('arm'); hud.toast('电机启动中'); break;
+      case 'takeoff': hud.toast('正在起飞'); break;
+      case 'hovering': hud.toast('已悬停：现在由你操控', 'good'); break;
+      case 'landing': hud.toast('正在降落'); break;
+      case 'landed': hud.toast('已降落', 'good'); break;
       case 'disarmed': sfx.play('disarm'); break;
-      case 'resume': hud.toast('Landing cancelled'); break;
+      case 'resume': hud.toast('已取消降落'); break;
       case 'rth':
         sfx.play('warn');
-        hud.toast(e.reason === 'battery' ? 'Battery low: returning home' : 'Returning home', 'warn', 3.5);
+        hud.toast(e.reason === 'battery' ? '电量低：正在返航' : '正在返航', 'warn', 3.5);
         break;
-      case 'rthCancel': hud.toast('Return home cancelled'); break;
-      case 'lowBattery': sfx.play('warn'); hud.toast('Battery at 25%: head home soon', 'warn', 4); break;
-      case 'forcedLanding': hud.toast('Battery empty: landing now', 'alert', 4); break;
-      case 'noBattery': hud.toast('Battery empty: press R for a fresh one', 'alert', 4); break;
-      case 'altLimit': hud.toast('Altitude limit: 120 m above ground', 'warn'); break;
-      case 'geofence': hud.toast('Edge of the flying area', 'warn'); break;
+      case 'rthCancel': hud.toast('已取消返航'); break;
+      case 'lowBattery': sfx.play('warn'); hud.toast('电量 25%：请尽快返航', 'warn', 4); break;
+      case 'forcedLanding': hud.toast('电量耗尽：正在降落', 'alert', 4); break;
+      case 'noBattery': hud.toast('电量耗尽：按 R 换新电池', 'alert', 4); break;
+      case 'altLimit': hud.toast('高度限制：离地最高 120 米', 'warn'); break;
+      case 'geofence': hud.toast('已到达飞行区域边界', 'warn'); break;
       case 'bump': sfx.play('bump'); break;
       case 'thud': sfx.play('thud'); break;
       case 'splash':
@@ -512,7 +512,7 @@ function handleDroneEvents() {
         effects.burst(drone.pos.x, -world.waterLevel, drone.pos.z, 'water');
         break;
       case 'crash':
-        crashText = CRASH_TEXT[e.kind] || 'Crashed';
+        crashText = CRASH_TEXT[e.kind] || '坠毁了';
         if (e.kind !== 'water') {
           sfx.play('crash');
           effects.burst(drone.pos.x, drone.pos.y, drone.pos.z, 'debris');
@@ -528,13 +528,13 @@ function handleDroneEvents() {
 function onRaceEvent(ev) {
   if (ev.type === 'start') {
     sfx.play('gate');
-    hud.toast('Lap started: gate 2 is next', 'good');
+    hud.toast('计时开始：下一关是 2 号门', 'good');
   } else if (ev.type === 'gate') {
     sfx.play('gate');
-    hud.toast(`Gate ${ev.index + 1} cleared`, 'good', 1.6);
+    hud.toast(`已通过 ${ev.index + 1} 号门`, 'good', 1.6);
   } else if (ev.type === 'lap') {
     sfx.play('lap');
-    hud.toast(`Lap time ${hud.formatTime(ev.time)}${ev.best ? ', a new best' : ''}`, 'good', 4);
+    hud.toast(`单圈用时 ${hud.formatTime(ev.time)}${ev.best ? '，刷新最佳成绩！' : ''}`, 'good', 4);
   }
 }
 
@@ -696,10 +696,10 @@ function hudState(sticks, now) {
 function updateChecklist() {
   setCheck('check-camera',
     hands.cameraReady ? 'done' : hands.cameraFailed ? 'fail' : 'wait',
-    hands.cameraFailed ? 'No camera found. You can still fly with the keyboard.' : null);
+    hands.cameraFailed ? (hands.error || '未检测到摄像头。你仍可用键盘飞行。') : null);
   setCheck('check-model',
     hands.modelReady ? 'done' : hands.status === 'error' ? 'fail' : 'wait',
-    hands.status === 'error' ? `${hands.error}. Check your internet connection.` : null);
+    hands.status === 'error' ? `${hands.error}。请检查网络连接。` : null);
   setCheck('check-hand', hands.handVisible ? 'done' : 'wait', null);
 }
 

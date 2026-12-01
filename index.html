@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SkyHand: fly a drone with your hand</title>
+    <title>SkyHand：用手势操控无人机</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,39 +23,39 @@
       <div class="start-inner">
         <div class="card intro">
           <h1 id="start-title">SkyHand</h1>
-          <p class="lede">Fly a camera drone over hills, a lake and a small town, steered by your bare hand.</p>
+          <p class="lede">用手势驾驶一架航拍无人机，飞过山丘、湖泊与小镇。</p>
 
-          <h2>Pre-flight check</h2>
+          <h2>起飞前检查</h2>
           <ol class="checklist">
             <li id="check-camera" data-state="wait">
               <span class="mark" aria-hidden="true"></span>
-              <span class="item"><b>Camera</b><span class="note">Allow camera access when your browser asks.</span></span>
+              <span class="item"><b>摄像头</b><span class="note">浏览器弹出提示时，请允许使用摄像头。</span></span>
             </li>
             <li id="check-model" data-state="wait">
               <span class="mark" aria-hidden="true"></span>
-              <span class="item"><b>Hand tracking model</b><span class="note">Downloads once and takes a few seconds.</span></span>
+              <span class="item"><b>手势识别模型</b><span class="note">首次下载一次，大约需要几秒钟。</span></span>
             </li>
             <li id="check-hand" data-state="wait">
               <span class="mark" aria-hidden="true"></span>
-              <span class="item"><b>Your hand</b><span class="note">Hold up an open hand, palm toward the camera.</span></span>
+              <span class="item"><b>你的手</b><span class="note">举起张开的手掌，掌心朝向摄像头。</span></span>
             </li>
           </ol>
 
-          <button id="start-button" type="button">Start flying</button>
-          <p class="fine">No camera? Fly with W A S D and the arrow keys.</p>
+          <button id="start-button" type="button">开始飞行</button>
+          <p class="fine">没有摄像头？可用 W A S D 和方向键飞行。</p>
         </div>
 
         <div class="card gestures">
-          <h2>Your hand is the controller</h2>
+          <h2>你的手就是遥控器</h2>
           <dl>
-            <div><dt>Pinch and hold</dt><dd>Take off or land</dd></div>
-            <div><dt>Raise or lower</dt><dd>Climb or descend</dd></div>
-            <div><dt>Tilt fingers toward the screen</dt><dd>Fly forward; tilt back to reverse</dd></div>
-            <div><dt>Tilt like a steering wheel</dt><dd>Turn</dd></div>
-            <div><dt>Move left or right</dt><dd>Slide sideways</dd></div>
-            <div><dt>Make a fist</dt><dd>Brake and hover</dd></div>
+            <div><dt>捏合并保持</dt><dd>起飞或降落</dd></div>
+            <div><dt>抬高或放低</dt><dd>上升或下降</dd></div>
+            <div><dt>手指朝屏幕倾斜</dt><dd>向前飞；向后倾则倒飞</dd></div>
+            <div><dt>像方向盘一样倾斜</dt><dd>转向</dd></div>
+            <div><dt>左右移动</dt><dd>左右平移</dd></div>
+            <div><dt>握拳</dt><dd>刹车并悬停</dd></div>
           </dl>
-          <p class="fine">The pose you pinch with becomes "sticks centred", so start relaxed.</p>
+          <p class="fine">捏合时的手势会被设为“摇杆居中”，所以开始时请放松一点。</p>
         </div>
       </div>
     </section>
@@ -63,52 +63,52 @@
     <!-- ================= HELP ================= -->
     <section id="help" class="hidden" role="dialog" aria-labelledby="help-title">
       <div class="card wide">
-        <button id="help-close" type="button" aria-label="Close help">&times;</button>
-        <h2 id="help-title">Controls</h2>
+        <button id="help-close" type="button" aria-label="关闭帮助">&times;</button>
+        <h2 id="help-title">操作说明</h2>
 
         <div class="cols">
           <div>
-            <h3>One hand</h3>
+            <h3>单手模式</h3>
             <dl>
-              <div><dt>Pinch and hold</dt><dd>Take off or land</dd></div>
-              <div><dt>Raise or lower</dt><dd>Climb or descend</dd></div>
-              <div><dt>Tilt fingers forward</dt><dd>Fly forward; tilt back to reverse</dd></div>
-              <div><dt>Steering-wheel tilt</dt><dd>Turn</dd></div>
-              <div><dt>Move left or right</dt><dd>Slide sideways</dd></div>
-              <div><dt>Make a fist</dt><dd>Brake and hover</dd></div>
+              <div><dt>捏合并保持</dt><dd>起飞或降落</dd></div>
+              <div><dt>抬高或放低</dt><dd>上升或下降</dd></div>
+              <div><dt>手指向前倾斜</dt><dd>向前飞；向后倾则倒飞</dd></div>
+              <div><dt>像方向盘一样倾斜</dt><dd>转向</dd></div>
+              <div><dt>左右移动</dt><dd>左右平移</dd></div>
+              <div><dt>握拳</dt><dd>刹车并悬停</dd></div>
             </dl>
 
-            <h3>Two hands, radio style</h3>
+            <h3>双手模式（像真实遥控器）</h3>
             <dl>
-              <div><dt>Left hand up or down</dt><dd>Climb or descend</dd></div>
-              <div><dt>Left hand sideways</dt><dd>Turn</dd></div>
-              <div><dt>Right hand up or down</dt><dd>Forward or back</dd></div>
-              <div><dt>Right hand sideways</dt><dd>Slide</dd></div>
+              <div><dt>左手上下</dt><dd>上升或下降</dd></div>
+              <div><dt>左手左右</dt><dd>转向</dd></div>
+              <div><dt>右手上下</dt><dd>前进或后退</dd></div>
+              <div><dt>右手左右</dt><dd>左右平移</dd></div>
             </dl>
           </div>
 
           <div>
-            <h3>Keyboard</h3>
+            <h3>键盘</h3>
             <dl class="keys">
-              <div><dt><kbd>W</kbd><kbd>S</kbd></dt><dd>Forward, back</dd></div>
-              <div><dt><kbd>A</kbd><kbd>D</kbd></dt><dd>Slide left, right</dd></div>
-              <div><dt><kbd>&uarr;</kbd><kbd>&darr;</kbd></dt><dd>Climb, descend</dd></div>
-              <div><dt><kbd>&larr;</kbd><kbd>&rarr;</kbd></dt><dd>Turn</dd></div>
-              <div><dt><kbd>Space</kbd></dt><dd>Take off or land</dd></div>
-              <div><dt><kbd>H</kbd></dt><dd>Return home</dd></div>
-              <div><dt><kbd>C</kbd></dt><dd>Camera: chase, FPV, gimbal, pilot</dd></div>
-              <div><dt><kbd>F</kbd></dt><dd>Flight mode: cine, normal, sport, attitude</dd></div>
-              <div><dt><kbd>T</kbd></dt><dd>One or two hands</dd></div>
-              <div><dt><kbd>G</kbd></dt><dd>Wind strength</dd></div>
-              <div><dt><kbd>P</kbd></dt><dd>Take a photo</dd></div>
-              <div><dt><kbd>M</kbd></dt><dd>Sound on or off</dd></div>
-              <div><dt><kbd>R</kbd></dt><dd>Reset the drone</dd></div>
-              <div><dt>Mouse wheel</dt><dd>Chase camera distance</dd></div>
+              <div><dt><kbd>W</kbd><kbd>S</kbd></dt><dd>前进、后退</dd></div>
+              <div><dt><kbd>A</kbd><kbd>D</kbd></dt><dd>左移、右移</dd></div>
+              <div><dt><kbd>&uarr;</kbd><kbd>&darr;</kbd></dt><dd>上升、下降</dd></div>
+              <div><dt><kbd>&larr;</kbd><kbd>&rarr;</kbd></dt><dd>转向</dd></div>
+              <div><dt><kbd>Space</kbd></dt><dd>起飞或降落</dd></div>
+              <div><dt><kbd>H</kbd></dt><dd>返航</dd></div>
+              <div><dt><kbd>C</kbd></dt><dd>镜头：跟随、第一人称、云台、地面</dd></div>
+              <div><dt><kbd>F</kbd></dt><dd>飞行模式：电影、普通、运动、姿态</dd></div>
+              <div><dt><kbd>T</kbd></dt><dd>单手 / 双手</dd></div>
+              <div><dt><kbd>G</kbd></dt><dd>风力强度</dd></div>
+              <div><dt><kbd>P</kbd></dt><dd>拍照</dd></div>
+              <div><dt><kbd>M</kbd></dt><dd>开关音效</dd></div>
+              <div><dt><kbd>R</kbd></dt><dd>重置无人机</dd></div>
+              <div><dt>鼠标滚轮</dt><dd>调整跟随镜头距离</dd></div>
             </dl>
           </div>
         </div>
 
-        <p class="fine">Like a real drone it tilts to move and leans into the wind to stay still. Attitude mode turns off the position hold, so you feel how pilots fly without GPS help.</p>
+        <p class="fine">像真无人机一样，机身会倾斜才能移动，也会迎风倾斜以保持悬停。姿态模式会关闭定点悬停，让你体会没有 GPS 辅助时的飞感。</p>
       </div>
     </section>
 

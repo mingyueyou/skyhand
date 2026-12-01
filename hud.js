@@ -21,14 +21,14 @@ const FONT_NUM = '"Barlow Condensed", "Arial Narrow", sans-serif';
 const FONT_TEXT = '"Barlow", "Segoe UI", system-ui, sans-serif';
 
 const STATE_LABELS = {
-  DISARMED: 'Ready to fly',
-  ARMING: 'Starting motors',
-  TAKEOFF: 'Taking off',
-  FLYING: 'Flying',
-  LANDING: 'Landing',
-  LANDED: 'Landed',
-  RTH: 'Returning home',
-  CRASHED: 'Crashed',
+  DISARMED: '准备起飞',
+  ARMING: '电机启动中',
+  TAKEOFF: '正在起飞',
+  FLYING: '飞行中',
+  LANDING: '正在降落',
+  LANDED: '已降落',
+  RTH: '正在返航',
+  CRASHED: '已坠毁',
 };
 
 const STATE_COLORS = {
@@ -36,7 +36,7 @@ const STATE_COLORS = {
   LANDING: UI.amber, LANDED: UI.sky, RTH: UI.signal, CRASHED: UI.alert,
 };
 
-const CAMERA_LABELS = { chase: 'Chase', fpv: 'FPV', gimbal: 'Gimbal', pilot: 'Pilot', intro: 'Chase' };
+const CAMERA_LABELS = { chase: '跟随', fpv: '第一人称', gimbal: '云台', pilot: '地面', intro: '跟随' };
 
 
 class HUD {
@@ -134,6 +134,28 @@ class HUD {
     c.fillText(str, x, y);
   }
 
+  wrapLabel(str, x, y, maxW, size, col = UI.text, weight = 500) {
+    const c = this.ctx;
+    c.font = `${weight} ${size}px ${FONT_TEXT}`;
+    c.fillStyle = col;
+    c.textAlign = 'left';
+    c.textBaseline = 'alphabetic';
+    const chars = String(str || '').split('');
+    let line = '';
+    let yy = y;
+    for (const ch of chars) {
+      const next = line + ch;
+      if (c.measureText(next).width > maxW && line) {
+        c.fillText(line, x, yy);
+        line = ch;
+        yy += size + 4;
+      } else {
+        line = next;
+      }
+    }
+    if (line) c.fillText(line, x, yy);
+  }
+
   measure(str, size, weight = 600, font = FONT_TEXT) {
     this.ctx.font = `${weight} ${size}px ${font}`;
     return this.ctx.measureText(str).width;
@@ -203,7 +225,7 @@ class HUD {
     c.fill();
     this.label(stateText, 51, 38, 16);
 
-    const mode = `${d.mode.label} mode`;
+    const mode = `${d.mode.label}模式`;
     const w2 = this.measure(mode, 15, 500) + 28;
     this.panel(18 + w1 + 8, 16, w2, 34, 17);
     this.label(mode, 18 + w1 + 22, 38, 15, UI.dim, 500);
@@ -280,7 +302,7 @@ class HUD {
     const b = d.battery;
     const bColor = b < 15 ? UI.alert : b < 30 ? UI.amber : UI.text;
     const pct = `${Math.ceil(b)}%`;
-    const mins = d.airborne ? `${Math.max(0, Math.floor(d.remainingSeconds / 60))} min left` : '';
+    const mins = d.airborne ? `剩余 ${Math.max(0, Math.floor(d.remainingSeconds / 60))} 分钟` : '';
     let w = 34 + this.measure(pct, 17, 600, FONT_NUM) + (mins ? this.measure(mins, 13, 500) + 10 : 0) + 18;
     let x = right - w;
     this.panel(x, y, w, h, 17);
@@ -325,22 +347,22 @@ class HUD {
     let linkText;
     let linkColor;
     if (S.input === 'keyboard') {
-      linkText = 'Keyboard';
+      linkText = '键盘';
       linkColor = UI.sky;
     } else if (hc.status === 'error') {
       linkText = hc.error;
       linkColor = UI.alert;
     } else if (hc.cameraFailed) {
-      linkText = 'No camera';
+      linkText = hc.error && /权限/.test(hc.error) ? '权限被拒' : '无摄像头';
       linkColor = UI.alert;
     } else if (!hc.modelReady) {
-      linkText = 'Loading hand model';
+      linkText = '手势模型加载中';
       linkColor = UI.amber;
     } else if (hc.handVisible) {
-      linkText = `Hand ${Math.round(hc.fps)} fps`;
+      linkText = `手势 ${Math.round(hc.fps)} fps`;
       linkColor = UI.lichen;
     } else {
-      linkText = 'Show your hand';
+      linkText = '请举起手';
       linkColor = UI.amber;
     }
     w = 30 + this.measure(linkText, 14, 600) + 16;
@@ -363,16 +385,16 @@ class HUD {
     const n = r.gates.length;
 
     if (!r.running) {
-      const t = 'Fly through gate 1 to start a lap';
+      const t = '穿过 1 号门开始计时';
       const w = this.measure(t, 14, 500) + 28;
       this.panel(cx - w / 2, y, w, 28, 14, 'rgba(14,26,36,0.45)');
       this.label(t, cx, y + 19, 14, UI.dim, 500, FONT_TEXT, 'center');
       return;
     }
 
-    const gateText = r.awaitingFinish ? 'Finish at gate 1' : `Gate ${r.next + 1} of ${n}`;
+    const gateText = r.awaitingFinish ? '回到 1 号门完赛' : `门 ${r.next + 1} / ${n}`;
     const time = this.formatTime(r.elapsed(S.now));
-    const best = r.best !== null ? `Best ${this.formatTime(r.best)}` : '';
+    const best = r.best !== null ? `最佳 ${this.formatTime(r.best)}` : '';
     const w1 = this.measure(gateText, 15, 600);
     const w2 = this.measure(time, 20, 600, FONT_NUM);
     const w3 = best ? this.measure(best, 14, 500, FONT_NUM) : 0;
@@ -397,19 +419,19 @@ class HUD {
     const c = this.ctx;
     const d = S.drone;
     const primary = {
-      DISARMED: 'Take off', ARMING: 'Starting', TAKEOFF: 'Land', FLYING: 'Land',
-      LANDING: 'Keep flying', LANDED: 'Take off', RTH: 'Land now', CRASHED: 'Reset drone',
+      DISARMED: '起飞', ARMING: '启动中', TAKEOFF: '降落', FLYING: '降落',
+      LANDING: '继续飞', LANDED: '起飞', RTH: '立即降落', CRASHED: '重置无人机',
     }[d.state];
 
     const list = [
       { id: 'takeoff', label: primary, key: 'Space', accent: true },
-      { id: 'rth', label: d.state === 'RTH' ? 'Cancel return' : 'Return home', key: 'H' },
-      { id: 'camera', label: `Camera: ${CAMERA_LABELS[S.cam.mode]}`, key: 'C' },
-      { id: 'mode', label: `Mode: ${d.mode.label}`, key: 'F' },
-      { id: 'hands', label: S.hands.twoHand ? 'Two hands' : 'One hand', key: 'T' },
-      { id: 'wind', label: `Wind: ${S.windName}`, key: 'G' },
-      { id: 'reset', label: 'Reset', key: 'R' },
-      { id: 'help', label: 'Help', key: 'I' },
+      { id: 'rth', label: d.state === 'RTH' ? '取消返航' : '返航', key: 'H' },
+      { id: 'camera', label: `镜头：${CAMERA_LABELS[S.cam.mode]}`, key: 'C' },
+      { id: 'mode', label: `模式：${d.mode.label}`, key: 'F' },
+      { id: 'hands', label: S.hands.twoHand ? '双手' : '单手', key: 'T' },
+      { id: 'wind', label: `风力：${S.windName}`, key: 'G' },
+      { id: 'reset', label: '重置', key: 'R' },
+      { id: 'help', label: '帮助', key: 'I' },
     ];
 
     const x = 18;
@@ -469,10 +491,10 @@ class HUD {
       c.fillStyle = 'rgba(14,26,36,0.3)';
       c.fillRect(x, y, w, h);
     } else {
-      const msg = hc.cameraFailed ? 'Camera unavailable' : 'Waiting for camera';
-      this.label(msg, x + w / 2, y + h / 2 - 4, 15, UI.dim, 500, FONT_TEXT, 'center');
+      const msg = hc.cameraFailed ? (hc.error || '摄像头不可用') : '正在等待摄像头';
+      this.wrapLabel(msg, x + 14, y + h / 2 - 10, w - 28, 14, UI.dim);
       if (hc.cameraFailed) {
-        this.label('Fly with W A S D and the arrow keys', x + w / 2, y + h / 2 + 18, 13, UI.faint, 500, FONT_TEXT, 'center');
+        this.label('可用 W A S D 和方向键飞行', x + w / 2, y + h / 2 + 28, 13, UI.faint, 500, FONT_TEXT, 'center');
       }
     }
 
@@ -497,8 +519,8 @@ class HUD {
 
     if (!hc.twoHand) {
       const z = zone(hc.neutral);
-      this.label('Climb', z.zx, z.zy - z.ry - 5, 11, UI.dim, 600, FONT_TEXT, 'center');
-      this.label('Descend', z.zx, z.zy + z.ry + 13, 11, UI.dim, 600, FONT_TEXT, 'center');
+      this.label('上升', z.zx, z.zy - z.ry - 5, 11, UI.dim, 600, FONT_TEXT, 'center');
+      this.label('下降', z.zx, z.zy + z.ry + 13, 11, UI.dim, 600, FONT_TEXT, 'center');
 
       if (hc.primary && hc.handVisible && hc.primary.fx !== undefined) {
         const hx = px(hc.primary.fx);
@@ -517,8 +539,8 @@ class HUD {
     } else {
       const zl = zone(hc.neutralL);
       const zr = zone(hc.neutralR);
-      this.label('Climb / turn', zl.zx, zl.zy - zl.ry - 5, 11, UI.dim, 600, FONT_TEXT, 'center');
-      this.label('Forward / slide', zr.zx, zr.zy - zr.ry - 5, 11, UI.dim, 600, FONT_TEXT, 'center');
+      this.label('升降 / 转向', zl.zx, zl.zy - zl.ry - 5, 11, UI.dim, 600, FONT_TEXT, 'center');
+      this.label('前后 / 平移', zr.zx, zr.zy - zr.ry - 5, 11, UI.dim, 600, FONT_TEXT, 'center');
     }
 
     // skeletons
@@ -555,12 +577,12 @@ class HUD {
     // caption
     const grounded = ['DISARMED', 'LANDED', 'CRASHED'].includes(S.drone.state);
     let caption;
-    if (hc.cameraFailed || hc.status === 'error') caption = 'Use the keyboard to fly';
-    else if (!hc.modelReady) caption = 'Loading hand tracking';
-    else if (!hc.handVisible) caption = 'Show an open hand';
-    else if (hc.gesture === 'pinch') caption = grounded ? 'Keep pinching to take off' : 'Keep pinching to land';
-    else if (hc.gesture === 'brake') caption = 'Fist: braking and hovering';
-    else caption = grounded ? 'Pinch and hold to take off' : 'Flying with your hand';
+    if (hc.cameraFailed || hc.status === 'error') caption = '请用键盘飞行';
+    else if (!hc.modelReady) caption = '手势识别加载中';
+    else if (!hc.handVisible) caption = '请举起张开的手掌';
+    else if (hc.gesture === 'pinch') caption = grounded ? '继续捏合以起飞' : '继续捏合以降落';
+    else if (hc.gesture === 'brake') caption = '握拳：刹车并悬停';
+    else caption = grounded ? '捏合并保持即可起飞' : '用手势飞行中';
 
     const grad = c.createLinearGradient(0, y + h - 40, 0, y + h);
     grad.addColorStop(0, 'rgba(14,26,36,0)');
@@ -586,10 +608,10 @@ class HUD {
     const cy = top + 56;
     this.stick(x + w * 0.27, cy, 40, s.yaw, s.throttle);
     this.stick(x + w * 0.73, cy, 40, s.roll, s.pitch);
-    this.label('Climb and turn', x + w * 0.27, top + ph - 10, 12, UI.dim, 500, FONT_TEXT, 'center');
-    this.label('Forward and slide', x + w * 0.73, top + ph - 10, 12, UI.dim, 500, FONT_TEXT, 'center');
+    this.label('升降与转向', x + w * 0.27, top + ph - 10, 12, UI.dim, 500, FONT_TEXT, 'center');
+    this.label('前后与平移', x + w * 0.73, top + ph - 10, 12, UI.dim, 500, FONT_TEXT, 'center');
 
-    const src = { hand: 'Hand', keyboard: 'Keyboard', autopilot: 'Autopilot' }[S.input];
+    const src = { hand: '手势', keyboard: '键盘', autopilot: '自动驾驶' }[S.input];
     this.label(src, x + w / 2, top + 18, 11, UI.faint, 600, FONT_TEXT, 'center');
   }
 
@@ -745,10 +767,10 @@ class HUD {
 
     const climb = Math.abs(d.vSpeed) < 0.05 ? 0 : d.vSpeed;
     const items = [
-      ['Height', Math.max(0, d.agl).toFixed(1), 'm'],
-      ['Speed', (d.speed * 3.6).toFixed(0), 'km/h'],
-      ['Climb', (climb >= 0 ? '+' : '') + climb.toFixed(1), 'm/s'],
-      ['Home', d.distHome.toFixed(0), 'm'],
+      ['高度', Math.max(0, d.agl).toFixed(1), 'm'],
+      ['速度', (d.speed * 3.6).toFixed(0), 'km/h'],
+      ['升降', (climb >= 0 ? '+' : '') + climb.toFixed(1), 'm/s'],
+      ['返航距', d.distHome.toFixed(0), 'm'],
     ];
 
     const colW = (w - 100) / 4;
@@ -763,7 +785,7 @@ class HUD {
 
     if (d.agl > ALTITUDE_LIMIT - 5) {
       c.fillStyle = UI.amber;
-      this.label('Altitude limit', x + 94, y + h - 4, 11, UI.amber, 600);
+      this.label('接近高度限制', x + 94, y + h - 4, 11, UI.amber, 600);
     }
   }
 
@@ -856,7 +878,7 @@ class HUD {
     this.ctx.lineWidth = 2;
     this.ctx.stroke();
     this.label(S.crashText, this.VW / 2, y + 38, 22, UI.text, 600, FONT_TEXT, 'center');
-    this.label('Press R, pinch, or choose Reset drone to try again', this.VW / 2, y + 66, 14, UI.dim, 500, FONT_TEXT, 'center');
+    this.label('按 R、捏合，或点“重置无人机”再试一次', this.VW / 2, y + 66, 14, UI.dim, 500, FONT_TEXT, 'center');
   }
 
 
@@ -876,7 +898,7 @@ class HUD {
     const g = S.world.gates[S.race.next];
     const p = S.project(g.x, -g.h, g.z);
     const range = Math.hypot(g.x - d.pos.x, -g.h - d.pos.y, g.z - d.pos.z);
-    const gateLabel = `Gate ${g.index + 1}  ${range.toFixed(0)} m`;
+    const gateLabel = `${g.index + 1} 号门  ${range.toFixed(0)} m`;
     c.font = `600 ${13 * k}px ${FONT_TEXT}`;
     c.textAlign = 'center';
 
@@ -946,7 +968,7 @@ class HUD {
         }
         c.font = `600 ${12 * k}px ${FONT_TEXT}`;
         c.fillStyle = UI.text;
-        c.fillText(`${dp.depth.toFixed(0)} m away, ${Math.max(0, d.agl).toFixed(0)} m up`, dp.x, dp.y + r + 16 * k);
+        c.fillText(`距离 ${dp.depth.toFixed(0)} m，高度 ${Math.max(0, d.agl).toFixed(0)} m`, dp.x, dp.y + r + 16 * k);
       }
     }
   }

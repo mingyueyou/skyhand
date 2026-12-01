@@ -29,10 +29,10 @@ DRONE.MAX_RPM = DRONE.HOVER_RPM * Math.sqrt(DRONE.THRUST_TO_WEIGHT);
 // vmax m/s, tilt deg, yaw deg/s, climb/descend m/s,
 // gain = how hard it chases the stick, wn = attitude stiffness
 const FLIGHT_MODES = {
-  CINE: { key: 'CINE', label: 'Cine', vmax: 5, tilt: 15, yaw: 45, climb: 2.5, descend: 1.5, gain: 1.3, wn: 7, hold: true },
-  NORMAL: { key: 'NORMAL', label: 'Normal', vmax: 10, tilt: 25, yaw: 90, climb: 4, descend: 3, gain: 1.9, wn: 9, hold: true },
-  SPORT: { key: 'SPORT', label: 'Sport', vmax: 19, tilt: 38, yaw: 150, climb: 6, descend: 4.5, gain: 2.6, wn: 12, hold: true },
-  ATTI: { key: 'ATTI', label: 'Attitude', vmax: 0, tilt: 30, yaw: 110, climb: 4, descend: 3, gain: 0, wn: 9, hold: false },
+  CINE: { key: 'CINE', label: '电影', vmax: 5, tilt: 15, yaw: 45, climb: 2.5, descend: 1.5, gain: 1.3, wn: 7, hold: true },
+  NORMAL: { key: 'NORMAL', label: '普通', vmax: 10, tilt: 25, yaw: 90, climb: 4, descend: 3, gain: 1.9, wn: 9, hold: true },
+  SPORT: { key: 'SPORT', label: '运动', vmax: 19, tilt: 38, yaw: 150, climb: 6, descend: 4.5, gain: 2.6, wn: 12, hold: true },
+  ATTI: { key: 'ATTI', label: '姿态', vmax: 0, tilt: 30, yaw: 110, climb: 4, descend: 3, gain: 0, wn: 9, hold: false },
 };
 const MODE_ORDER = ['CINE', 'NORMAL', 'SPORT', 'ATTI'];
 
